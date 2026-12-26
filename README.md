@@ -1,7 +1,3 @@
-# Vértice
-
-[![CI](https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml/badge.svg)](https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml)
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-light.svg" />

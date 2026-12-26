@@ -2,6 +2,22 @@
 
 [![CI](https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml/badge.svg)](https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-light.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-dark.svg" />
+    <img src="docs/assets/logo-dark.svg" alt="Vértice" width="88" height="88" />
+  </picture>
+</p>
+
+<h1 align="center">Vértice</h1>
+
+<p align="center">
+  <a href="https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml">
+    <img src="https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+</p>
+
 **Estudio multi-agente de 6 plantas** para planificar, diseñar, redactar, programar, auditar y entregar software, documentos profesionales, juegos 2D y scripts con control humano en cada planta.
 
 ## ¿Por qué se llama Vértice?

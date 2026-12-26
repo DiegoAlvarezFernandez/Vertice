@@ -1,0 +1,6 @@
+{
+  "name": "Vértice",
+  "description": "Estudio multi-agente de ingeniería de software con 12 agentes especializados, revisión humana por fases, vista previa de código y exportación ZIP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

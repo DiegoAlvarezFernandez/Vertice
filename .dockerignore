@@ -1,0 +1,12 @@
+.aistudio/
+.env
+.env.*
+!.env.example
+.vertice-data/
+.torremente-data/
+node_modules/
+dist/
+.git/
+playwright-report/
+test-results/
+*.log

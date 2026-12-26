@@ -1,0 +1,8 @@
+dist/
+.aistudio/
+.vertice-data/
+.torremente-data/
+node_modules/
+bun.lock
+playwright-report/
+test-results/

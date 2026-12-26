@@ -1,5 +1,7 @@
 # Vértice
 
+[![CI](https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml/badge.svg)](https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml)
+
 **Estudio multi-agente de 6 plantas** para planificar, diseñar, redactar, programar, auditar y entregar software, documentos profesionales, juegos 2D y scripts con control humano en cada planta.
 
 ## ¿Por qué se llama Vértice?

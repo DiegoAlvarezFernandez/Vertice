@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vt-wing-l" x1="12" y1="54" x2="32" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CBD5E1" />
+      <stop offset="100%" stop-color="#F8FAFC" />
+    </linearGradient>
+    <linearGradient id="vt-wing-r" x1="52" y1="54" x2="32" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#60A5FA" />
+    </linearGradient>
+    <linearGradient id="vt-inner" x1="32" y1="24" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+  <path d="M10 52L32 8L32 23.5L19.5 52H10Z" fill="url(#vt-wing-l)" />
+  <path d="M54 52L32 8L32 23.5L44.5 52H54Z" fill="url(#vt-wing-r)" />
+  <path d="M23.5 52L32 33.5L40.5 52H34.5L32 46L29.5 52H23.5Z" fill="url(#vt-inner)" />
+  <polygon points="32,3 35.8,10.5 32,14 28.2,10.5" fill="#93C5FD" />
+</svg>

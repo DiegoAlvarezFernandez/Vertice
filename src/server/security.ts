@@ -268,7 +268,7 @@ export function createOptionalTokenAuth(
 }
 
 /**
- * Lightweight HTTP security headers compatible with AI Studio / Cloud Run iframe previews.
+ * Lightweight HTTP security headers compatible with embedded iframe previews.
  * Intentionally omits X-Frame-Options: DENY and frame-ancestors 'none'.
  */
 export function securityHeadersMiddleware(_req: Request, res: Response, next: NextFunction): void {

@@ -227,8 +227,8 @@ describe("createOptionalTokenAuth", () => {
 
     // Tampered signature -> 401
     const [payloadPart, sigPart] = issued.ticket.split(".");
-    const flippedLast = sigPart.endsWith("A") ? "B" : "A";
-    const tamperedTicket = `${payloadPart}.${sigPart.slice(0, -1)}${flippedLast}`;
+    const flippedFirst = sigPart.startsWith("A") ? "B" : "A";
+const tamperedTicket = `${payloadPart}.${flippedFirst}${sigPart.slice(1)}`;
     const tamperedRes = createMockRes();
     auth(
       createMockReq({ method: "GET", path: "/events", query: { ticket: tamperedTicket } }),

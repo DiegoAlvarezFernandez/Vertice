@@ -7,7 +7,7 @@ interface IntroSplashProps {
 }
 
 const SPLASH_DURATION_MS = 3400;
-const SPLASH_BG = "/src/assets/images/vertice_splash_backdrop.webp";
+const SPLASH_BG = `${import.meta.env.BASE_URL}src/assets/images/vertice_splash_backdrop.webp`;
 
 export function IntroSplash({ onFinish }: IntroSplashProps) {
   const [exiting, setExiting] = useState(false);

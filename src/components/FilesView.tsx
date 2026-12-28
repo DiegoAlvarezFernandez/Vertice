@@ -34,6 +34,7 @@ import {
 } from "../lib/syntaxHighlight";
 import { FILE_STATUS_LABELS } from "./StatusText";
 import { apiFetch, authorizedDownload } from "../lib/apiClient";
+import { DEMO_BACKEND_REQUIRED_MESSAGE, IS_DEMO_ONLY } from "../lib/demoMode";
 
 interface PreviewRuntimeError {
   source: string;
@@ -93,6 +94,10 @@ export function FilesView({
     url: string,
     fallbackFilename: string
   ) => {
+    if (IS_DEMO_ONLY) {
+      setError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setError("");
     setDownloadingKey(key);
     try {
@@ -108,6 +113,12 @@ export function FilesView({
 
   useEffect(() => {
     if (!activeJob) {
+      setFiles([]);
+      setSelectedPath(null);
+      return;
+    }
+    if (IS_DEMO_ONLY) {
+      setLoading(false);
       setFiles([]);
       setSelectedPath(null);
       return;
@@ -342,6 +353,10 @@ export function FilesView({
 
   const handleSave = async () => {
     if (!activeJob || !selectedFile) return;
+    if (IS_DEMO_ONLY) {
+      setError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setSaving(true);
     setError("");
     setSavedNotice(false);
@@ -511,7 +526,8 @@ export function FilesView({
           {files.length > 0 && (
             <button
               type="button"
-              disabled={downloadingKey === "zip"}
+              disabled={IS_DEMO_ONLY || downloadingKey === "zip"}
+              title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
               onClick={() =>
                 void handleAuthorizedDownload(
                   "zip",
@@ -588,7 +604,8 @@ export function FilesView({
               {hasMdDeliverable && (
                 <button
                   type="button"
-                  disabled={downloadingKey === "docx"}
+                  disabled={IS_DEMO_ONLY || downloadingKey === "docx"}
+                  title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                   onClick={() =>
                     void handleAuthorizedDownload(
                       "docx",
@@ -605,7 +622,8 @@ export function FilesView({
               {hasHtmlDeliverable && (
                 <button
                   type="button"
-                  disabled={downloadingKey === "html"}
+                  disabled={IS_DEMO_ONLY || downloadingKey === "html"}
+                  title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                   onClick={() =>
                     void handleAuthorizedDownload(
                       "html",
@@ -622,7 +640,8 @@ export function FilesView({
               {hasMdDeliverable && (
                 <button
                   type="button"
-                  disabled={downloadingKey === "md"}
+                  disabled={IS_DEMO_ONLY || downloadingKey === "md"}
+                  title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                   onClick={() =>
                     void handleAuthorizedDownload(
                       "md",

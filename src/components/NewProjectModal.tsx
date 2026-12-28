@@ -15,6 +15,7 @@ import {
 import type { ProjectType, UploadFilePayload } from "../types";
 import { PROJECT_TYPE_OPTIONS } from "../lib/buildingSimulation";
 import { apiFetch } from "../lib/apiClient";
+import { DEMO_BACKEND_REQUIRED_MESSAGE, IS_DEMO_ONLY } from "../lib/demoMode";
 import {
   MAX_GOAL_CHARS,
   formatBytes,
@@ -174,6 +175,10 @@ export function NewProjectModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (IS_DEMO_ONLY) {
+      setError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
 
     const descriptors = files.map((f) => ({
       path: getRelativePath(f),
@@ -218,6 +223,10 @@ export function NewProjectModal({
   };
 
   const handleRefineGoal = async () => {
+    if (IS_DEMO_ONLY) {
+      setError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     const trimmed = goal.trim();
     if (trimmed.length < 8) {
       setError("Escribe una idea breve (mínimo 8 caracteres) para poder mejorarla.");
@@ -289,6 +298,14 @@ export function NewProjectModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:px-6 sm:py-4">
+          {IS_DEMO_ONLY && (
+            <p
+              role="note"
+              className="rounded-lg border border-[#CBD5E1] bg-[#F1F5F9] px-3 py-2 text-xs text-[#334155]"
+            >
+              {DEMO_BACKEND_REQUIRED_MESSAGE} Puedes explorar el edificio y «Probar recorrido» sin backend.
+            </p>
+          )}
           <div>
             <p className="mb-2 text-xs font-medium text-[#475569]">
               ¿Qué tipo de entrega necesitas?
@@ -368,7 +385,8 @@ export function NewProjectModal({
                 <button
                   type="button"
                   onClick={handleRefineGoal}
-                  disabled={submitting || refining || goal.trim().length < 8}
+                  disabled={IS_DEMO_ONLY || submitting || refining || goal.trim().length < 8}
+                  title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                   className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-[#1D4ED8] hover:border-[#93C5FD] hover:bg-[#EFF6FF] transition-colors disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
                 >
                   {refining ? (
@@ -574,8 +592,9 @@ export function NewProjectModal({
               </button>
               <button
                 type="submit"
-                disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2 text-sm font-medium text-white hover:bg-[#1E40AF] transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+                disabled={IS_DEMO_ONLY || submitting}
+                title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2 text-sm font-medium text-white hover:bg-[#1E40AF] transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 {files.length > 0 ? "Iniciar con archivos" : "Iniciar proyecto"}

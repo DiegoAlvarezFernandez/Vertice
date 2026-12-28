@@ -46,6 +46,7 @@ import {
   registerUnauthorizedHandler,
   setApiToken,
 } from "./lib/apiClient";
+import { DEMO_BACKEND_REQUIRED_MESSAGE, IS_DEMO_ONLY } from "./lib/demoMode";
 import { ApiTokenModal } from "./components/ApiTokenModal";
 import { TopBar } from "./components/TopBar";
 import { IntroSplash } from "./components/IntroSplash";
@@ -150,7 +151,9 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [providerReady, setProviderReady] = useState(true);
   const [streamError, setStreamError] = useState("");
-  const [connectionState, setConnectionState] = useState<"connected" | "reconnecting" | "offline">("reconnecting");
+  const [connectionState, setConnectionState] = useState<"connected" | "reconnecting" | "offline">(
+    IS_DEMO_ONLY ? "connected" : "reconnecting"
+  );
   const [realTokenUsage, setRealTokenUsage] = useState<TokenUsage>(() =>
     createEmptyTokenUsage()
   );
@@ -337,6 +340,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (IS_DEMO_ONLY) {
+      setConnectionState("connected");
+      setStreamError("");
+      return;
+    }
     let source: EventSource | null = null;
     let reconnectTimer: number | null = null;
     let attempt = 0;
@@ -708,6 +716,10 @@ export default function App() {
       }
 
       if (!activeJob) return;
+      if (IS_DEMO_ONLY) {
+        setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+        return;
+      }
 
       void (async () => {
         try {
@@ -833,6 +845,10 @@ export default function App() {
     projectType: ProjectType,
     maxTokensBudget?: number
   ) => {
+    if (IS_DEMO_ONLY) {
+      setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      throw new Error(DEMO_BACKEND_REQUIRED_MESSAGE);
+    }
     const payload: {
       goal: string;
       files: UploadFilePayload[];
@@ -873,6 +889,10 @@ export default function App() {
     action: "approve" | "revise",
     feedback: string
   ) => {
+    if (IS_DEMO_ONLY) {
+      setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      throw new Error(DEMO_BACKEND_REQUIRED_MESSAGE);
+    }
     const res = await apiFetch(
       `/api/jobs/${encodeURIComponent(jobId)}/review/${encodeURIComponent(stage)}`,
       {
@@ -892,6 +912,10 @@ export default function App() {
   };
 
   const handleCancelJob = async (jobId: string) => {
+    if (IS_DEMO_ONLY) {
+      setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      throw new Error(DEMO_BACKEND_REQUIRED_MESSAGE);
+    }
     const res = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}/cancel`, {
       method: "POST",
     });
@@ -902,6 +926,10 @@ export default function App() {
   };
 
   const handleRetryFile = async (jobId: string, filePath: string) => {
+    if (IS_DEMO_ONLY) {
+      setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      throw new Error(DEMO_BACKEND_REQUIRED_MESSAGE);
+    }
     const res = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}/files/retry`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -914,6 +942,10 @@ export default function App() {
   };
 
   const handleResumeBudget = async (jobId: string, newBudget?: number) => {
+    if (IS_DEMO_ONLY) {
+      setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      throw new Error(DEMO_BACKEND_REQUIRED_MESSAGE);
+    }
     const res = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}/resume`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -958,6 +990,10 @@ export default function App() {
   };
 
   const handleDeleteJob = async (jobId: string) => {
+    if (IS_DEMO_ONLY) {
+      setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     try {
       const res = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
         method: "DELETE",
@@ -1004,12 +1040,21 @@ export default function App() {
         onOpenSearch={() => setPaletteOpen(true)}
       />
 
+      {IS_DEMO_ONLY && (
+        <div
+          role="note"
+          className="border-b border-[#CBD5E1] bg-[#F1F5F9] px-4 py-1 text-center text-[11px] font-medium text-[#334155]"
+        >
+          Demo estática en navegador · Sin conexión a Gemini ni backend. Usa «Probar recorrido» para explorar las 6 plantas.
+        </div>
+      )}
+
       <main
         className={`mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8 ${
           view === "studio" ? "py-2 sm:py-2.5" : "py-4 sm:py-6"
         }`}
       >
-        {!providerReady && view !== "studio" && (
+        {!IS_DEMO_ONLY && !providerReady && view !== "studio" && (
           <div
             role="alert"
             className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-sm text-[#92400E]"
@@ -1023,7 +1068,7 @@ export default function App() {
           </div>
         )}
 
-        {(connectionState !== "connected" || streamError) && view !== "studio" && (
+        {!IS_DEMO_ONLY && (connectionState !== "connected" || streamError) && view !== "studio" && (
           <div
             role="status"
             className={`mb-5 rounded-lg border px-4 py-2.5 text-xs ${
@@ -1137,6 +1182,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => {
+                          if (IS_DEMO_ONLY) {
+                            setActionError(DEMO_BACKEND_REQUIRED_MESSAGE);
+                            return;
+                          }
                           authorizedDownload(
                             `/api/jobs/${encodeURIComponent(activeJob.id)}/deliverable/docx`,
                             `documento-${activeJob.id}.docx`
@@ -1148,7 +1197,9 @@ export default function App() {
                             );
                           });
                         }}
-                        className="text-xs font-semibold text-[#0F172A] hover:underline"
+                        disabled={IS_DEMO_ONLY}
+                        title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
+                        className="text-xs font-semibold text-[#0F172A] hover:underline disabled:opacity-50"
                       >
                         Descargar .docx
                       </button>

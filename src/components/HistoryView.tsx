@@ -5,6 +5,7 @@ import { computeProjectReadiness } from "../lib/readinessScore";
 import { formatTokenCount } from "../lib/tokenMetrics";
 import { JobStatusText } from "./StatusText";
 import { authorizedDownload } from "../lib/apiClient";
+import { DEMO_BACKEND_REQUIRED_MESSAGE, IS_DEMO_ONLY } from "../lib/demoMode";
 
 interface HistoryViewProps {
   jobs: JobSummary[];
@@ -32,6 +33,10 @@ export function HistoryView({
   const [downloadError, setDownloadError] = useState("");
 
   const handleDownloadDocx = async (jobId: string) => {
+    if (IS_DEMO_ONLY) {
+      setDownloadError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setDownloadError("");
     setDownloadingId(jobId);
     try {
@@ -286,9 +291,13 @@ export function HistoryView({
                           {job.primaryDeliverable?.mdPath && (
                             <button
                               type="button"
-                              disabled={downloadingId === job.id}
+                              disabled={IS_DEMO_ONLY || downloadingId === job.id}
                               onClick={() => void handleDownloadDocx(job.id)}
-                              title="Descargar documento principal (.docx)"
+                              title={
+                                IS_DEMO_ONLY
+                                  ? DEMO_BACKEND_REQUIRED_MESSAGE
+                                  : "Descargar documento principal (.docx)"
+                              }
                               className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-1 text-[11px] font-semibold text-[#1E3A8A] hover:bg-[#DBEAFE] disabled:opacity-60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
                             >
                               {downloadingId === job.id ? "…" : ".docx"}
@@ -304,9 +313,11 @@ export function HistoryView({
                           </button>
                           <button
                             type="button"
+                            disabled={IS_DEMO_ONLY}
+                            title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                             onClick={() => onDeleteJob(job.id)}
                             aria-label={`Eliminar proyecto ${job.id}`}
-                            className="rounded-md p-1.5 text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C]"
+                            className="rounded-md p-1.5 text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] disabled:opacity-45 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C]"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>

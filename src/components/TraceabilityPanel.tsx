@@ -15,6 +15,7 @@ import type {
   JobSummary,
 } from "../types";
 import { apiFetch, authorizedDownload } from "../lib/apiClient";
+import { DEMO_BACKEND_REQUIRED_MESSAGE, IS_DEMO_ONLY } from "../lib/demoMode";
 import { formatTokenCount } from "../lib/tokenMetrics";
 
 interface TraceabilityPanelProps {
@@ -49,6 +50,11 @@ export function TraceabilityPanel({ job }: TraceabilityPanelProps) {
   const isRunning = job.status === "running" || job.status === "queued";
 
   const loadData = useCallback(async () => {
+    if (IS_DEMO_ONLY) {
+      setLoading(false);
+      setNotice(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -90,6 +96,10 @@ export function TraceabilityPanel({ job }: TraceabilityPanelProps) {
   }, [diffModalOpen]);
 
   const openDiff = async (checkpointId: string, path?: string) => {
+    if (IS_DEMO_ONLY) {
+      setNotice(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setDiffModalOpen(true);
     setActiveCheckpointId(checkpointId);
     setDiffLoading(true);
@@ -118,6 +128,10 @@ export function TraceabilityPanel({ job }: TraceabilityPanelProps) {
   };
 
   const handleRestore = async (checkpoint: FloorCheckpoint) => {
+    if (IS_DEMO_ONLY) {
+      setNotice(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setError("");
     setNotice("");
     setRestoringId(checkpoint.id);
@@ -150,6 +164,10 @@ export function TraceabilityPanel({ job }: TraceabilityPanelProps) {
   };
 
   const handleDownloadTrace = async (format: "md" | "json") => {
+    if (IS_DEMO_ONLY) {
+      setNotice(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setError("");
     setDownloadingFmt(format);
     try {
@@ -187,7 +205,8 @@ export function TraceabilityPanel({ job }: TraceabilityPanelProps) {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            disabled={downloadingFmt !== null}
+            disabled={IS_DEMO_ONLY || downloadingFmt !== null}
+            title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
             onClick={() => void handleDownloadTrace("md")}
             className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50 transition-colors dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]"
           >
@@ -196,7 +215,8 @@ export function TraceabilityPanel({ job }: TraceabilityPanelProps) {
           </button>
           <button
             type="button"
-            disabled={downloadingFmt !== null}
+            disabled={IS_DEMO_ONLY || downloadingFmt !== null}
+            title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
             onClick={() => void handleDownloadTrace("json")}
             className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50 transition-colors dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:bg-[#1E293B]"
           >

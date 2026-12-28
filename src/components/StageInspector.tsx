@@ -20,6 +20,7 @@ import { formatBytes } from "../lib/projectRules";
 import { formatTokenCount } from "../lib/tokenMetrics";
 import { FILE_STATUS_LABELS, StageStatusText } from "./StatusText";
 import { apiFetch, authorizedDownload } from "../lib/apiClient";
+import { DEMO_BACKEND_REQUIRED_MESSAGE, IS_DEMO_ONLY } from "../lib/demoMode";
 import { TraceabilityPanel } from "./TraceabilityPanel";
 
 interface StageInspectorProps {
@@ -68,6 +69,10 @@ export function StageInspector({
     url: string,
     fallbackFilename: string
   ) => {
+    if (IS_DEMO_ONLY) {
+      setDownloadError(DEMO_BACKEND_REQUIRED_MESSAGE);
+      return;
+    }
     setDownloadError("");
     setDownloadingKey(key);
     try {
@@ -113,9 +118,10 @@ export function StageInspector({
   }, [job.id, selectedStage]);
 
   useEffect(() => {
-    if (!waiting) {
+    if (!waiting || IS_DEMO_ONLY) {
       setReviewData(null);
-      setReviewError("");
+      setReviewError(IS_DEMO_ONLY && waiting ? DEMO_BACKEND_REQUIRED_MESSAGE : "");
+      setLoadingReview(false);
       return;
     }
     let cancelled = false;
@@ -466,7 +472,8 @@ export function StageInspector({
               {job.primaryDeliverable.mdPath && (
                 <button
                   type="button"
-                  disabled={downloadingKey === "docx"}
+                  disabled={IS_DEMO_ONLY || downloadingKey === "docx"}
+                  title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                   onClick={() =>
                     void handleAuthorizedDownload(
                       "docx",
@@ -483,7 +490,8 @@ export function StageInspector({
               {job.primaryDeliverable.htmlPath && (
                 <button
                   type="button"
-                  disabled={downloadingKey === "html"}
+                  disabled={IS_DEMO_ONLY || downloadingKey === "html"}
+                  title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                   onClick={() =>
                     void handleAuthorizedDownload(
                       "html",
@@ -499,7 +507,8 @@ export function StageInspector({
               {job.primaryDeliverable.mdPath && (
                 <button
                   type="button"
-                  disabled={downloadingKey === "md"}
+                  disabled={IS_DEMO_ONLY || downloadingKey === "md"}
+                  title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
                   onClick={() =>
                     void handleAuthorizedDownload(
                       "md",
@@ -960,7 +969,8 @@ export function StageInspector({
             </button>
             <button
               type="button"
-              disabled={downloadingKey === "zip"}
+              disabled={IS_DEMO_ONLY || downloadingKey === "zip"}
+              title={IS_DEMO_ONLY ? DEMO_BACKEND_REQUIRED_MESSAGE : undefined}
               onClick={() =>
                 void handleAuthorizedDownload(
                   "zip",

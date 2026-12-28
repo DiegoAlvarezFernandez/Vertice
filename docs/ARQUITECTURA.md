@@ -1,6 +1,6 @@
 # Arquitectura Técnica — Vértice
 
-Este documento refleja la arquitectura real de **Vértice** tras completar las Fases 0–5.
+Este documento refleja la arquitectura real actual de **Vértice**.
 
 ## 1. Visión general
 
@@ -49,7 +49,7 @@ Gemini Interactions API (src/server/geminiClient.ts)
 | P3 | Ingenieros A y B | Lógica y módulos core | Redacción por oleadas con regla anti-alucinación |
 | P4 | Arquitecto APIs / Datos | APIs, datos y rutas | Tablas y diagramas SVG sanitizados |
 | P5 | Integrador / Dependencias | Configs y documentación | Ensamblaje determinista `documento.md` y `documento.html` |
-| P6 | Auditor de calidad / Seguridad | Auditoría estática + revisión IA | Auditoría editorial + auto-reparación en 1 pasada |
+| P6 | Auditor de calidad / Seguridad | `runStaticAudit` + `verifyProjectCode` (máx. 3 auto-reparaciones) + revisión IA | `runEditorialAudit` + `runStaticAudit` + auto-reparación en 1 pasada |
 
 ## 3. Cancelación real, reintentos y recuperación
 
@@ -76,7 +76,7 @@ Gemini Interactions API (src/server/geminiClient.ts)
   - Detección de `Lorem ipsum`/`XXX` como `error` y `[dato pendiente]`/`[dato pendiente de confirmar]` como `info`.
 - **Verificación técnica estática P6 (`src/server/codeVerifier.ts`):**
   - Valida sintaxis real de JS/TS/JSX/TSX con `esbuild.transform(..., { target: "es2022" })`, archivos `.json` con `JSON.parse`, imports relativos (incluyendo `.js`→`.ts`/`.tsx` y comprobación de *named exports*, omitiendo falsos positivos con `export * from`) y enlaces locales `<script src>` / `<link rel="stylesheet" href>` en HTML.
-  - **Sin ejecución en el host:** el verificador es puramente estático y determinista. `VERTICE_ENABLE_RUNNER="false"` queda documentado como gancho futuro *opt-in* para un runner aislado en sandbox.
+  - **Sin ejecución en el host:** el verificador es puramente estático y determinista. `VERTICE_ENABLE_RUNNER` está reservada únicamente en documentación y **no se lee ni está implementada en el código actual**.
 - **Empaquetado ZIP seguro:** `buildArchive` re-valida todas las rutas con `sanitizeArchiveEntries`, omite rutas inválidas y duplicados case-insensitive, y devuelve `409` si no quedan archivos válidos.
 
 ## 5. Flujo SSE, tokens y persistencia
@@ -113,6 +113,6 @@ Gemini Interactions API (src/server/geminiClient.ts)
 ## 7. Calidad, contenerización y CI
 
 - **TypeScript + ESLint + Prettier:** `typescript: ^7.0.2` realiza el tipado estricto (`tsc --noEmit`). Como `typescript-eslint@8.77.0` aún restringe `peerDependencies` a `typescript <6.1.0`, `eslint.config.js` usa ESLint 10 (`@eslint/js`) con `@babel/eslint-parser` + `@babel/preset-typescript` + `@babel/preset-react` para analizar JS/TS/JSX/TSX sin conflictos de dependencias. Prettier se ejecuta con `npm run format:check`.
-- **Docker:** `Dockerfile` multi-stage en `node:22-alpine` con usuario no-root (`USER node`), puerto `3000` y `HEALTHCHECK` contra `http://127.0.0.1:3000/api/health`.
+- **Docker:** `Dockerfile` multi-stage con `oven/bun:1-alpine` (`bun install --frozen-lockfile`) y `node:22-alpine` (`build` y `runner`) con usuario no-root (`USER node`), puerto `3000` y `HEALTHCHECK` contra `http://127.0.0.1:3000/api/health`.
 - **CI:** `.github/workflows/ci.yml` ejecuta `bun install --frozen-lockfile` (acorde a `bun.lock`) y `npm run check` en cada `push`/`pull_request`.
 - **E2E opcional:** `playwright.config.ts` y `e2e/smoke.spec.ts` (`npm run test:e2e`, fuera de `npm run check`) verifican visibilidad sin scroll vertical de `P1–P6` en `1440×900` y `1366×768`, ausencia de errores de consola, recorrido demo y estado vacío de `Historial`.

@@ -14,24 +14,31 @@
   </a>
 </p>
 
-**Estudio multi-agente de 6 plantas** para planificar, diseñar, redactar, programar, auditar y entregar software, documentos profesionales, juegos 2D y scripts con control humano en cada planta.
+**Estudio de 6 plantas basado en un pipeline por etapas con control humano** (`brief → 6 plantas → checkpoint/diff → entregable descargable`) para planificar, diseñar, redactar, programar, auditar y entregar software, documentos profesionales, juegos 2D y scripts.
 
 ## ¿Por qué se llama Vértice?
 
-El nombre **Vértice** resume la arquitectura del estudio: **seis plantas especializadas que trabajan de abajo arriba y convergen en un único punto en la cima** — tu proyecto o documento terminado, revisado y listo para usar.
+El nombre **Vértice** resume la estructura del estudio: **seis plantas con responsabilidades diferenciadas que trabajan de abajo arriba y convergen en un único punto en la cima** — tu entregable sometido a revisión humana y verificación estática/editorial (sin ejecutar el código generado ni tests en runtime, por lo que no sustituye una revisión profesional antes de producción).
+
+## ¿Por qué un pipeline por etapas y no agentes autónomos?
+
+Vértice no utiliza agentes autónomos con negociación libre ni memoria independiente. Ejecuta un **pipeline determinista por oleadas topológicas** (`orderIntoTopologicalWaves` + `Promise.allSettled`) con **12 roles asignados por planta** (`StrictFloorAgentPool`, 2 slots por piso sobre el mismo modelo LLM configurado). El ascensor central es la transición visual entre plantas. Este diseño prioriza control humano por semáforo en cada puerta de revisión, trazabilidad por planta con checkpoints/diff y previsibilidad del consumo de tokens.
 
 ## Características principales
 
 - **Portada e introducción en primer inicio:** Al abrir la app por primera vez en la sesión (`vertice_splash_seen`) aparece el emblema animado de **Vértice** con halo radial sutil, seguido de la guía interactiva de **Mateo Serrano · Director Técnico**. Después permanece accesible desde el botón **Guía** (o tecla `?`).
 - **Edificio arquitectónico con 12 oficinas y cielo automático continuo:** Torre moderna con horizonte urbano refinado, vegetación arquitectónica, plaza, farolas y 12 espacios diferenciados (2 por planta, con selector de especialista en móvil). El cielo, el arco solar/lunar, las estrellas y las farolas evolucionan siempre de forma automática según la hora local real (**Amanecer → Día → Atardecer → Noche**) con interpolación suave de colores y sin selector manual de tema.
-- **12 especialistas en 6 plantas (`StrictFloorAgentPool`):** 2 agentes por planta que **no se roban entre plantas**, preservando la especialización real en cada fase (`P1 → P6`) y mostrando desplazamientos reales por el ascensor central acristalado con contrapeso integrado.
-- **Tubería editorial real y acabado de estudio (`P1 → P6`):**
-  - **P1 (Planificación):** blueprint editorial con índice, audiencia, tono, glosario y dependencias.
-  - **P2 (Diseño):** sistema editorial puro `resolveDocumentTheme(tone)` con paleta sobria y estilos A4 (`styles.css`), sin fuentes CDN ni `<script>`/`<link>` externos en `documento.html`.
-  - **P3 (Redacción):** secciones por oleadas topológicas con regla anti-alucinación (`[dato pendiente de confirmar]` como aviso informativo).
-  - **P4 (Visuales y tablas):** tablas Markdown e ilustraciones SVG sanitizadas.
-  - **P5 (Integración):** ensamblaje determinista de `documento.md` y `documento.html` autocontenido con anclas e índice intactos.
-  - **P6 (Calidad y entrega):** auditoría editorial + auto-reparación en 1 pasada y entrega final.
+- **12 roles en 6 plantas (`StrictFloorAgentPool`):** 2 slots por planta que **no se roban entre plantas**, manteniendo colas FIFO aisladas en cada fase (`P1 → P6`) sobre el mismo modelo LLM y mostrando las transiciones animadas por el ascensor central acristalado con contrapeso integrado.
+- **Pipeline editorial y de código (`P1 → P6`):**
+  - **P1 (Planificación):** blueprint JSON (editorial o de software/archivos) con dependencias y criterios.
+  - **P2 (Diseño):** vistas/estilos o sistema editorial puro `resolveDocumentTheme(tone)` con estilos A4 (`styles.css`), sin fuentes CDN ni `<script>`/`<link>` externos en `documento.html`.
+  - **P3 (Construcción / Redacción):** módulos o secciones por oleadas topológicas con regla anti-alucinación (`[dato pendiente de confirmar]` como aviso informativo).
+  - **P4 (Servicios / Visuales y tablas):** APIs/datos o tablas Markdown e ilustraciones SVG sanitizadas.
+  - **P5 (Integración):** configuración/documentación o ensamblaje determinista de `documento.md` y `documento.html` autocontenido con anclas e índice intactos.
+  - **P6 (Calidad y entrega):**
+    - *Documentos:* `runEditorialAudit` + `runStaticAudit`.
+    - *Software, juegos y scripts:* `runStaticAudit` + `verifyProjectCode` (`esbuild.transform`, `JSON.parse`, imports relativos/exportaciones con nombre y referencias HTML locales), con auto-reparación acotada de hasta 3 archivos en 1 pasada.
+    - En ambas ramas la validación es puramente estática/editorial: **no se ejecuta código generado ni tests en el host**.
 - **Entregable principal y exportación real:**
   - **`documento.md`**: fuente Markdown única (`/api/jobs/:jobId/deliverable/md`).
   - **`documento.html`**: HTML A4 autocontenido (`/api/jobs/:jobId/deliverable/html`), con botón **Imprimir / Guardar como PDF** mediante reglas `@media print` del navegador (sin generador PDF binario en servidor). Cuando se sirve inline (sin `?download=1`), el servidor añade una cabecera `Content-Security-Policy` estricta: `sandbox allow-downloads; default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'`.
@@ -65,12 +72,12 @@ Configura las variables en `.env` o en el panel de secretos del entorno (ver `.e
 | Variable | Obligatoria | Valor por defecto | Descripción |
 | --- | --- | --- | --- |
 | `GEMINI_API_KEY` | Sí (para encargos reales) | — | Clave de API de Gemini en servidor. Sin ella funciona la interfaz, la guía y el recorrido `demo`. |
-| `GEMINI_MODEL` | No | `gemini-helium` | Sobrescribe el identificador de modelo usado por `src/server/geminiClient.ts`. |
+| `GEMINI_MODEL` | No | `gemini-helium` | Sobrescribe el ID de modelo en `src/server/geminiClient.ts`. Si `gemini-helium` no está disponible en tu cuenta, define aquí un modelo habilitado en ella. |
 | `VERTICE_API_TOKEN` | No | — | Si se define, protege **solo las rutas mutantes** `/api/*` (`POST`/`PUT`/`PATCH`/`DELETE`) mediante `Authorization: Bearer <token>` o `X-Vertice-Token`, salvo que `VERTICE_PROTECT_READS="true"`. Vacía mantiene el uso local/preview abierto. |
 | `VERTICE_PROTECT_READS` | No | `false` | Si vale `"true"` junto con `VERTICE_API_TOKEN`, exige el token también en las lecturas `GET /api/*` (incluyendo `/api/snapshot`, `/api/events` y descargas). |
 | `TRUST_PROXY` | No | `false` | Si vale `"true"` (solo detrás de un proxy inverso de confianza), permite que el limitador de tasa use `X-Forwarded-For` y activa `trust proxy` en Express. Sin ella usa `req.socket.remoteAddress`. |
-| `VERTICE_ENABLE_RUNNER` | No | `false` | Gancho futuro *opt-in* para ejecución aislada en sandbox. Desactivado por defecto: P6 valida sintaxis (`esbuild`), JSON, imports relativos y enlaces HTML sin ejecutar código generado en el host. |
-| `APP_URL` | No | — | URL pública del servicio (inyectada automáticamente en AI Studio / Cloud Run). |
+| `VERTICE_ENABLE_RUNNER` | No | *(no implementada)* | Variable reservada/documentada para un futuro runner aislado en sandbox. **No se lee en el código actual** y no tiene efecto en runtime; P6 nunca ejecuta código generado en el host. |
+| `APP_URL` | No | — | URL pública opcional del servicio si se despliega detrás de un dominio propio. |
 | `PORT` | No | `3000` | Puerto HTTP del servidor Express. |
 
 ## Comandos
@@ -90,12 +97,12 @@ npm start          # Servidor de producción (node --import tsx server.ts)
 
 ## Docker y CI
 
-- **Docker (`Dockerfile` + `.dockerignore`):** build multi-stage sobre `node:22-alpine`, ejecución con usuario no-root (`USER node`), puerto `3000` y `HEALTHCHECK` contra `/api/health`.
+- **Docker (`Dockerfile` + `.dockerignore`):** build multi-stage (`oven/bun:1-alpine` para `bun install --frozen-lockfile` + `node:22-alpine` para `build` y `runner`), ejecución con usuario no-root (`USER node`), puerto `3000` y `HEALTHCHECK` contra `/api/health`.
 - **CI (`.github/workflows/ci.yml`):** ejecuta `bun install --frozen-lockfile` (coherente con `bun.lock`) y `npm run check` en cada `push` y `pull_request`.
 
 ## Higiene de empaquetado
 
-- `.gitignore` excluye explícitamente `.aistudio/`, de modo que los metadatos y cachés locales del entorno no entran al repositorio ni al empaquetado.
+- `.gitignore` y `.dockerignore` excluyen datos locales de ejecución (`.vertice-data/`, `.env*`) y cachés/artefactos temporales para mantener limpio el empaquetado.
 
 ## Estructura principal
 
@@ -113,11 +120,11 @@ npm start          # Servidor de producción (node --import tsx server.ts)
 - `src/server/deliverableExport.ts`: generación de archivos ZIP validados, resolución de `documento.md`/`documento.html` y exportación `.docx`.
 - `src/server/agentPool.ts`: `StrictFloorAgentPool` con asignación estricta por planta y soporte de `AbortSignal`.
 - `src/server/documentPipeline.ts` y `src/server/docxExporter.ts`: tubería editorial `P1 → P6` y exportador binario `.docx`.
-- `src/server/geminiClient.ts`: cliente `@google/genai` con `GEMINI_MODEL`, clasificación estructurada de errores, timeout con `AbortSignal` y máximo 1 reintento corto por timeout.
+- `src/server/geminiClient.ts`: cliente `@google/genai` (`^2.4.0`) con `GEMINI_MODEL`, clasificación estructurada de errores y máximo 1 reintento corto por timeout (`interactions.create` no acepta `AbortSignal` nativo en esta versión, por lo que `withTimeoutAndAbort` envuelve la llamada con `Promise.race` para cortar esperas y reintentos sin cancelar el transporte HTTP subyacente).
 - `src/server/logger.ts` y `src/server/security.ts`: logger estructurado con redacción de claves sensibles, rate limiter, auth opcional constante y cabeceras HTTP seguras.
 - `src/components/tower/`: módulos extraídos del edificio — `ScenicLandscapeBackdrop.tsx`, `ElevatorShaft.tsx` (`CenteredElevatorShaft`, `ElevatorPulleyHouse`, `StandingCourierSvg`) y `workerStyles.tsx` (`getWorkerStyle`, `WorkerHair`).
 - `src/lib/previewBundler.ts`: bundler puro de vista previa HTML/Markdown con CSP y opción `includeErrorBridge` para el puente de errores `vertice-preview-error`.
 - `src/lib/syntaxHighlight.ts`: tokenizador propio ligero y seguro (sin `dangerouslySetInnerHTML`) para HTML, CSS, JS/TS, JSON, Markdown, Python y SQL.
 - `src/lib/projectRules.ts`: validación de rutas, auditoría estática P6 (regex literales, template literals anidados, balance HTML, referencias cruzadas/imports/anclas y marcadores editoriales) y `sanitizeArchiveEntries`.
 - `src/lib/blueprint.ts`, `src/lib/documentAssembly.ts` (`resolveDocumentTheme`), `src/lib/readinessScore.ts`, `src/lib/tokenMetrics.ts`, `src/lib/buildingPhysics.ts`, `src/lib/buildingSimulation.ts`: lógica pura compartida y probada con `node:test`.
-- `docs/ARQUITECTURA.md` y `docs/INFORME_MEJORAS.md`: arquitectura técnica detallada y estado de evolución tras Fases 0–8 y mejoras posteriores.
+- `docs/ARQUITECTURA.md`: arquitectura técnica detallada del estado actual del repositorio.

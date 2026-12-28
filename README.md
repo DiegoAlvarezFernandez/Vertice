@@ -12,6 +12,9 @@
   <a href="https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml">
     <img src="https://github.com/DiegoAlvarezFernandez/Vertice/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
+  <a href="https://diegoalvarezfernandez.github.io/Vertice/">
+    <img src="https://img.shields.io/badge/demo-en%20vivo-111111?style=flat" alt="Demo en vivo" />
+  </a>
 </p>
 
 **Estudio de 6 plantas basado en un pipeline por etapas con control humano** (`brief → 6 plantas → checkpoint/diff → entregable descargable`) para planificar, diseñar, redactar, programar, auditar y entregar software, documentos profesionales, juegos 2D y scripts.
